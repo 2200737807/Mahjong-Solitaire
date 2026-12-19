@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>麻将连连看 · 一百局</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='12' fill='%23f6f1e2' stroke='%23b8912f' stroke-width='4'/><text x='50' y='72' text-anchor='middle' font-size='56' font-family='serif' font-weight='bold' fill='%23b3272d'>東</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>麻将连连看</h1>
+      <span class="sub">层层叠牌 · 成对消除 · 一百局</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">牌局</span><span class="v gold" id="v-level">001/100</span></div>
+      <div class="stat"><span class="k">余牌</span><span class="v" id="v-tiles">72</span></div>
+      <div class="stat"><span class="k">可消对</span><span class="v" id="v-pairs">36</span></div>
+      <div class="stat"><span class="k">用时</span><span class="v" id="v-time">00:00</span></div>
+    </div>
+  </header>
+
+  <nav class="toolbar">
+    <button class="btn primary" id="btn-hint">提示 H</button>
+    <button class="btn" id="btn-pause">暂停 P</button>
+    <button class="btn" id="btn-restart">重来</button>
+    <button class="btn" id="btn-big">大牌模式</button>
+    <span class="spacer"></span>
+    <button class="btn" id="btn-levels">选局</button>
+  </nav>
+
+  <main class="stage">
+    <div class="board-wrap" id="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script src="faces.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
