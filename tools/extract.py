@@ -20,10 +20,12 @@ for name,x in zip(['E','S','W','N'], cols[:4]):
 for name,x in zip(['C','F','B'], [267,316,367]):
     plan.append((name, x, 308))
 
-PAD_L, PAD_T, W, H = 4, 3, 47, 60
+# 只取牌面内部图案区域：参考图每张牌约 38x51，米色立体边框约 4px，裁掉边框
+INSET = 5
+W, H = 38 - 2*INSET, 51 - 2*INSET   # 28x41 纯牌面图案
 out_sizes=[]
 for name, x, y in plan:
-    L, T = x - PAD_L, y - PAD_T
+    L, T = x + INSET, y + INSET
     crop = a[T:T+H, L:L+W].copy()
     hh, ww = crop.shape[:2]
     dist = np.sqrt(((crop - BG)**2).sum(axis=2))
