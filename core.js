@@ -19,20 +19,17 @@
    */
   function isFree2(tiles, alive, i) {
     var a = tiles[i];
-    var left = false, right = false, covered = false;
+    var covered = false;
     var arr = (alive instanceof Set) ? alive : new Set(alive);
     arr.forEach(function (j) {
       if (j === i) return;
       var b = tiles[j];
+      // 羊了个羊规则：只要上方没有牌压住即可选，不看左右是否被夹
       if (b.z > a.z &&
           overlap(a.x, a.x + 2, b.x, b.x + 2) &&
           overlap(a.y, a.y + 2, b.y, b.y + 2)) covered = true;
-      if (b.z === a.z && overlap(a.y, a.y + 2, b.y, b.y + 2)) {
-        if (b.x === a.x - 2) left = true;
-        if (b.x === a.x + 2) right = true;
-      }
     });
-    return !covered && !(left && right);
+    return !covered;
   }
 
   function availablePairs(tiles, alive) {

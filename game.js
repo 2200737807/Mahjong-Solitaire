@@ -114,22 +114,16 @@
     }
   }
 
-  // 返回不可选原因：'' 可选 / 'covered' 上方被压 / 'sandwiched' 左右被夹
+  // 羊了个羊规则：只判断上方是否被压住
   function blockReason(i) {
     var t = state.tiles[i];
-    var covered = false, L = false, R = false;
+    var covered = false;
     state.alive.forEach(function (j) {
       if (j === i) return;
       var o = state.tiles[j];
       if (o.z > t.z && Core.overlap(t.x, t.x + 2, o.x, o.x + 2) && Core.overlap(t.y, t.y + 2, o.y, o.y + 2)) covered = true;
-      if (o.z === t.z && Core.overlap(t.y, t.y + 2, o.y, o.y + 2)) {
-        if (o.x === t.x - 2) L = true;
-        if (o.x === t.x + 2) R = true;
-      }
     });
-    if (covered) return 'covered';
-    if (L && R) return 'sandwiched';
-    return '';
+    return covered ? 'covered' : '';
   }
 
   function refreshFree() {
@@ -170,10 +164,8 @@
     if (!Core.isFree(state.tiles, state.alive, i)) {
       el.classList.add('wrong');
       setTimeout(function () { el.classList.remove('wrong'); }, 260);
-      var reason = blockReason(i);
-      // 高亮阻挡它的牌：被压 -> 上层牌；被夹 -> 左右相邻牌
-      highlightBlockers(i, reason);
-      toast(reason === 'covered' ? '这张牌上面被压住了，先消掉上面的牌' : '这张牌左右都被夹住，先消掉旁边的牌');
+      highlightBlockers(i, 'covered');
+      toast('这张牌上面被压住了，先消掉上面的牌');
       return;
     }
     if (state.selected === i) {
