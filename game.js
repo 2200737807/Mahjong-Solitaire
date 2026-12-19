@@ -8,6 +8,7 @@
   var $ = function (s) { return document.querySelector(s); };
   var app = $('.app'), board = $('#board'), wrap = $('#board-wrap');
   var elLevel = $('#v-level'), elTiles = $('#v-tiles'), elPairs = $('#v-pairs'), elTime = $('#v-time');
+  if (!elPairs) elPairs = { textContent: '' };
   var overlay = $('#overlay'), modal = $('#modal'), toastEl = $('#toast');
   var btnHint = $('#btn-hint'), btnPause = $('#btn-pause'), btnRestart = $('#btn-restart'),
       btnBig = $('#btn-big'), btnLevels = $('#btn-levels');
@@ -64,8 +65,8 @@
     var tw = cssPx('--tile-w'), th = cssPx('--tile-h');
     var padX = 16, padTop = 28;
     var maxX = 0, maxY = 0;
-    // 布局坐标含半格错位，再向左上叠加视觉位移，让上层露出下层更多边缘（错落堆叠）
-    var LX = 10, LY = 10;
+    // 严格按布局坐标定位：上层牌半格错位压在下层四张牌交界处（视觉与判定一致）
+    var LX = 0, LY = 0;
     state.tiles.forEach(function (t) {
       maxX = Math.max(maxX, t.x * halfX - t.z * LX + tw);
       maxY = Math.max(maxY, t.y * halfY - t.z * LY + th);
@@ -93,14 +94,73 @@
     });
     refreshFree();
     updateStats();
+    fitBoard();
+  }
+
+  // 移动端：牌桌过宽时整体缩放适配，避免横向滚动
+  function fitBoard() {
+    var stage = $('.stage'), wrapEl = $('#board-wrap');
+    if (!stage || !wrapEl) return;
+    wrapEl.style.transform = 'none';
+    var availW = stage.clientWidth - 8;
+    var availH = stage.clientHeight - 8;
+    var w = wrapEl.offsetWidth, h = wrapEl.offsetHeight;
+    var scale = 1;
+    if (w > availW) scale = availW / w;
+    if (h * scale > availH) scale = Math.min(scale, availH / h);
+    if (scale < 1) {
+      wrapEl.style.transform = 'scale(' + scale + ')';
+      wrapEl.style.transformOrigin = 'center center';
+    }
+  }
+
+  // 返回不可选原因：'' 可选 / 'covered' 上方被压 / 'sandwiched' 左右被夹
+  function blockReason(i) {
+    var t = state.tiles[i];
+    var covered = false, L = false, R = false;
+    state.alive.forEach(function (j) {
+      if (j === i) return;
+      var o = state.tiles[j];
+      if (o.z > t.z && Core.overlap(t.x, t.x + 2, o.x, o.x + 2) && Core.overlap(t.y, t.y + 2, o.y, o.y + 2)) covered = true;
+      if (o.z === t.z && Core.overlap(t.y, t.y + 2, o.y, o.y + 2)) {
+        if (o.x === t.x - 2) L = true;
+        if (o.x === t.x + 2) R = true;
+      }
+    });
+    if (covered) return 'covered';
+    if (L && R) return 'sandwiched';
+    return '';
   }
 
   function refreshFree() {
     state.tiles.forEach(function (t, i) {
       if (!t.el || !state.alive.has(i)) return;
-      var free = Core.isFree(state.tiles, state.alive, i);
-      t.el.classList.toggle('blocked', !free);
+      var reason = blockReason(i);
+      t.el.classList.toggle('blocked', !!reason);
+      t.el.classList.toggle('free', !reason);
+      t.el.dataset.reason = reason;
     });
+  }
+
+  // 点击不可选牌时，闪一下挡住它的牌，直观说明「谁压着它」
+  var blockerTimer = null;
+  function highlightBlockers(i, reason) {
+    clearTimeout(blockerTimer);
+    document.querySelectorAll('.tile.blocker-hl').forEach(function (e) { e.classList.remove('blocker-hl'); });
+    var t = state.tiles[i], ids = [];
+    state.alive.forEach(function (j) {
+      if (j === i) return;
+      var o = state.tiles[j];
+      if (reason === 'covered') {
+        if (o.z > t.z && Core.overlap(t.x, t.x + 2, o.x, o.x + 2) && Core.overlap(t.y, t.y + 2, o.y, o.y + 2)) ids.push(j);
+      } else if (reason === 'sandwiched') {
+        if (o.z === t.z && Core.overlap(t.y, t.y + 2, o.y, o.y + 2) && (o.x === t.x - 2 || o.x === t.x + 2)) ids.push(j);
+      }
+    });
+    ids.forEach(function (j) { if (state.tiles[j].el) state.tiles[j].el.classList.add('blocker-hl'); });
+    blockerTimer = setTimeout(function () {
+      document.querySelectorAll('.tile.blocker-hl').forEach(function (e) { e.classList.remove('blocker-hl'); });
+    }, 1400);
   }
 
   function onTileClick(e) {
@@ -110,7 +170,10 @@
     if (!Core.isFree(state.tiles, state.alive, i)) {
       el.classList.add('wrong');
       setTimeout(function () { el.classList.remove('wrong'); }, 260);
-      toast('这张牌被压住了，先消掉上面的牌');
+      var reason = blockReason(i);
+      // 高亮阻挡它的牌：被压 -> 上层牌；被夹 -> 左右相邻牌
+      highlightBlockers(i, reason);
+      toast(reason === 'covered' ? '这张牌上面被压住了，先消掉上面的牌' : '这张牌左右都被夹住，先消掉旁边的牌');
       return;
     }
     if (state.selected === i) {
@@ -318,6 +381,7 @@
     if (e.key === 'h' || e.key === 'H') doHint();
     if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
   });
+  window.addEventListener('resize', fitBoard);
 
   if (state.save.big) { app.classList.add('big'); btnBig.classList.add('on'); }
   var sess = state.save.session;

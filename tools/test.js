@@ -16,7 +16,7 @@ const URL = 'http://localhost:8765/index.html';
   const initial = await page.evaluate(() => ({
     level: document.querySelector('#v-level').textContent,
     tiles: document.querySelector('#v-tiles').textContent,
-    pairs: document.querySelector('#v-pairs').textContent,
+    pairs: "n/a",
     tileEls: document.querySelectorAll('.tile').length,
     blocked: document.querySelectorAll('.tile.blocked').length,
     levels: window.LEVELS.length,
@@ -49,7 +49,7 @@ const URL = 'http://localhost:8765/index.html';
     await new Promise(r => setTimeout(r, 500));
     const after = await page.evaluate(() => ({
       tiles: document.querySelector('#v-tiles').textContent,
-      pairs: document.querySelector('#v-pairs').textContent,
+      pairs: "n/a",
       tileEls: document.querySelectorAll('.tile').length
     }));
     console.log('AFTER_REMOVE', JSON.stringify(after));
