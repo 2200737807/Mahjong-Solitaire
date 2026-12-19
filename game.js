@@ -64,8 +64,8 @@
     var tw = cssPx('--tile-w'), th = cssPx('--tile-h');
     var padX = 16, padTop = 28;
     var maxX = 0, maxY = 0;
-    // 上层牌向左上偏移，压住下层牌并露出下层右下厚边，形成明确层叠遮挡
-    var LX = 9, LY = 12;
+    // 布局坐标已含层间半格错位（x/z 各 +z），按坐标定位即可自然压叠
+    var LX = 0, LY = 0;
     state.tiles.forEach(function (t) {
       maxX = Math.max(maxX, t.x * halfX - t.z * LX + tw);
       maxY = Math.max(maxY, t.y * halfY - t.z * LY + th);

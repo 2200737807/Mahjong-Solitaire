@@ -153,8 +153,8 @@ button.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
     inset 0 -2px 0 rgba(150,130,90,0.28),
     1px 1px 0 #cdbf9a,
     2px 2px 0 #b9a97f,
-    3px 4px 5px rgba(50, 62, 52, 0.30),
-    5px 8px 12px rgba(50, 62, 52, 0.22);
+    3px 4px 6px rgba(46, 58, 49, 0.38),
+    6px 10px 16px rgba(46, 58, 49, 0.30);
   cursor: pointer;
   transition: transform .12s, box-shadow .12s, filter .12s;
   transform-origin: center bottom;
@@ -179,14 +179,9 @@ button.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 }
 .tile:hover:not(.blocked) { transform: translateY(-2px); filter: brightness(1.04); }
 
-/* 被上层牌压住：暗色 + 去掉亮边，呈现「压在下面」的视觉 */
+/* 被压住的牌保持正常亮度：层次靠上层遮挡 + 投影体现，不靠压暗（贴近参考图） */
 .tile.blocked {
-  filter: brightness(0.72) saturate(0.7) contrast(0.97);
   cursor: not-allowed;
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,0.35),
-    0 1px 0 #9d8f6c,
-    1px 3px 4px rgba(45, 56, 48, 0.25);
 }
 .tile.selected {
   box-shadow:

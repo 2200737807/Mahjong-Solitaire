@@ -21,32 +21,49 @@ function shuffle(arr, rng) {
   return arr;
 }
 
-/* 双层金字塔布局：底层 cols×rows，上层取最靠近中心的 upper 个格位（半格偏移） */
+/* 四层金字塔布局：每层缩 1 列/行、半格偏移叠放，上层压住下层四张牌交界处 */
 function buildLayout(N) {
   let best = null;
-  for (let rows = 4; rows <= 8; rows++) {
-    for (let cols = 7; cols <= 16; cols++) {
-      const base = cols * rows;
-      const upper = N - base;
-      if (upper < 4 || upper > (cols - 1) * (rows - 1)) continue;
-      const score = Math.abs(base - N * 0.6) + Math.abs(rows - 5) * 1.5;
-      if (!best || score < best.score) best = { cols, rows, upper, score };
+  for (let rows = 4; rows <= 10; rows++) {
+    for (let cols = 6; cols <= 16; cols++) {
+      const layers = [];
+      let total = 0;
+      for (let z = 0; z < 4; z++) {
+        const w = cols - z, h = rows - z;
+        if (w < 2 || h < 2) break;
+        const layer = [];
+        for (let i = 0; i < w; i++)
+          for (let j = 0; j < h; j++)
+            layer.push({ x: 2 * i + z, y: 2 * j + z, z: z });
+        layers.push(layer);
+        total += layer.length;
+      }
+      if (total < N) continue;
+      const score = (total - N) + Math.abs(layers.length - 4) * 6;
+      if (!best || score < best.score) best = { layers, total, score, cols, rows };
     }
   }
   if (!best) throw new Error('no layout for N=' + N);
+  // 从底层边缘删去多余牌，上层各层保持完整（上层居中，不受影响）
+  const base = best.layers[0].slice();
+  const cxi = (best.cols - 1) / 2, cyi = (best.rows - 1) / 2;
+  base.sort((a, b) => {
+    const da = (a.x / 2 - cxi) ** 2 + (a.y / 2 - cyi) ** 2;
+    const db = (b.x / 2 - cxi) ** 2 + (b.y / 2 - cyi) ** 2;
+    return db - da;
+  });
+  const drop = new Set(base.slice(0, best.total - N).map(s => s.x + ',' + s.y));
   const slots = [];
-  for (let i = 0; i < best.cols; i++)
-    for (let j = 0; j < best.rows; j++)
-      slots.push({ x: 2 * i, y: 2 * j, z: 0 });
-  const cx = (best.cols - 2) / 2, cy = (best.rows - 2) / 2;
-  const cand = [];
-  for (let i = 0; i < best.cols - 1; i++)
-    for (let j = 0; j < best.rows - 1; j++)
-      cand.push({ i, j, d: (i - cx) ** 2 + (j - cy) ** 2 });
-  cand.sort((a, b) => a.d - b.d);
-  for (let k = 0; k < best.upper; k++)
-    slots.push({ x: 2 * cand[k].i + 1, y: 2 * cand[k].j + 1, z: 1 });
-  return { slots, meta: best };
+  best.layers.forEach(function (layer, z) {
+    layer.forEach(function (s) {
+      if (z === 0 && drop.has(s.x + ',' + s.y)) return;
+      slots.push(s);
+    });
+  });
+  return {
+    slots: slots,
+    meta: { cols: best.cols, rows: best.rows, layers: best.layers.length, upper: slots.filter(s => s.z > 0).length }
+  };
 }
 
 /* 反向拆解：每一步随机取两张当前可选的牌位作为一对，天然构成一条通关路线 */
