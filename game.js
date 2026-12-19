@@ -62,11 +62,13 @@
     board.innerHTML = '';
     var halfX = cssPx('--half-x'), halfY = cssPx('--half-y');
     var tw = cssPx('--tile-w'), th = cssPx('--tile-h');
-    var padX = 14, padTop = 26;
+    var padX = 16, padTop = 28;
     var maxX = 0, maxY = 0;
+    // 上层牌向左上偏移，压住下层牌并露出下层右下厚边，形成明确层叠遮挡
+    var LX = 9, LY = 12;
     state.tiles.forEach(function (t) {
-      maxX = Math.max(maxX, t.x * halfX + t.z * 10 + tw);
-      maxY = Math.max(maxY, t.y * halfY - t.z * 13 + th);
+      maxX = Math.max(maxX, t.x * halfX - t.z * LX + tw);
+      maxY = Math.max(maxY, t.y * halfY - t.z * LY + th);
     });
     board.style.width = (maxX + padX * 2) + 'px';
     board.style.height = (maxY + padTop + padX) + 'px';
@@ -77,8 +79,8 @@
       el.className = 'tile';
       el.style.width = tw + 'px';
       el.style.height = th + 'px';
-      el.style.left = (padX + t.x * halfX + t.z * 10) + 'px';
-      el.style.top = (padTop + t.y * halfY - t.z * 13) + 'px';
+      el.style.left = (padX + t.x * halfX - t.z * LX) + 'px';
+      el.style.top = (padTop + t.y * halfY - t.z * LY) + 'px';
       el.style.zIndex = String(t.z * 10000 + t.y * 100 + t.x);
       var face = document.createElement('div');
       face.className = 'face';
