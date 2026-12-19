@@ -28,7 +28,7 @@ python3 -m http.server 8765
 ## 目录
 
 - `index.html` / `style.css` / `game.js`：界面与游戏逻辑
-- `faces.js`：34 种麻将牌面的 SVG 矢量绘制
+- `faces.js`：牌面映射；`tiles/`：从排面参考图逐张抠出的 34 种透明 PNG 牌面（`tools/extract.py` 为抠图脚本）
 - `core.js`：可选牌判定与可消配对（Node / 浏览器通用）
 - `levels.js`：生成的 100 局数据及牌型表
 - `tools/gen-levels.js`：关卡生成与求解验证脚本

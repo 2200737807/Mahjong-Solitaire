@@ -33,9 +33,9 @@ const URL = 'http://localhost:8765/index.html';
     const els = Array.from(document.querySelectorAll('.tile:not(.blocked)'));
     for (let i = 0; i < els.length; i++) {
       for (let j = i + 1; j < els.length; j++) {
-        const a = els[i].querySelector('svg').innerHTML;
-        const b = els[j].querySelector('svg').innerHTML;
-        if (a === b) return [els[i].dataset.i, els[j].dataset.i];
+        const a = els[i].querySelector('img') && els[i].querySelector('img').getAttribute('src');
+        const b = els[j].querySelector('img') && els[j].querySelector('img').getAttribute('src');
+        if (a && a === b) return [els[i].dataset.i, els[j].dataset.i];
       }
     }
     return null;
