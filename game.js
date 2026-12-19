@@ -64,8 +64,8 @@
     var tw = cssPx('--tile-w'), th = cssPx('--tile-h');
     var padX = 16, padTop = 28;
     var maxX = 0, maxY = 0;
-    // 布局坐标已含层间半格错位（x/z 各 +z），按坐标定位即可自然压叠
-    var LX = 0, LY = 0;
+    // 布局坐标含半格错位，再向左上叠加视觉位移，让上层露出下层更多边缘（错落堆叠）
+    var LX = 10, LY = 10;
     state.tiles.forEach(function (t) {
       maxX = Math.max(maxX, t.x * halfX - t.z * LX + tw);
       maxY = Math.max(maxY, t.y * halfY - t.z * LY + th);

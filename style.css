@@ -9,9 +9,9 @@
   --jade: #4a7a68;
   --jade-deep: #2f5c4c;
   --tile-w: 48px;
-  --tile-h: 66px;
+  --tile-h: 59px;
   --half-x: 24px;
-  --half-y: 33px;
+  --half-y: 24px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -140,29 +140,22 @@ button.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 .board { position: relative; }
 
 /* ---------- 单张牌：象牙厚牌 + 层间投影 ---------- */
+/* 牌面图自带一体象牙牌面+立体边框，牌体不再叠加任何边框，只留层间投影 */
 .tile {
   position: absolute;
   width: var(--tw);
   height: var(--th);
-  border-radius: 5px;
-  background: #fffefa;
-  /* 牌面图铺满牌体；厚度与投影只靠 box-shadow，不再叠加第二层边框 */
-  box-shadow:
-    1px 1px 0 #cdbf9a,
-    2px 2px 0 #b3a279,
-    3px 4px 6px rgba(46, 58, 49, 0.36),
-    6px 10px 16px rgba(46, 58, 49, 0.28);
+  background: transparent;
+  filter: drop-shadow(2px 3px 2px rgba(46, 58, 49, 0.35)) drop-shadow(4px 8px 10px rgba(46, 58, 49, 0.22));
   cursor: pointer;
-  transition: transform .12s, box-shadow .12s;
+  transition: transform .12s, filter .12s;
   transform-origin: center bottom;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .tile .face {
   position: absolute;
-  inset: 4px 3px;
-  border-radius: 3px;
-  overflow: hidden;
+  inset: 0;
 }
 .tile .face img {
   display: block;
@@ -279,10 +272,10 @@ button.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* 大牌模式 */
-.app.big { --tile-w: 66px; --tile-h: 92px; --half-x: 33px; --half-y: 46px; }
+.app.big { --tile-w: 66px; --tile-h: 81px; --half-x: 33px; --half-y: 33px; }
 @media (max-width: 560px) {
-  :root { --tile-w: 40px; --tile-h: 56px; --half-x: 20px; --half-y: 28px; }
-  .app.big { --tile-w: 56px; --tile-h: 78px; --half-x: 28px; --half-y: 39px; }
+  :root { --tile-w: 40px; --tile-h: 49px; --half-x: 20px; --half-y: 20px; }
+  .app.big { --tile-w: 56px; --tile-h: 69px; --half-x: 28px; --half-y: 28px; }
   .brand h1 { font-size: 18px; }
   .stat { min-width: 62px; padding: 5px 9px; }
 }
